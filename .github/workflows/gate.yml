@@ -1,0 +1,17 @@
+name: gate
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+jobs:
+  definition-of-ready:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Check Definition of Ready
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          export CHANGED_FILES="$(git diff --name-only "origin/$BASE_REF"...HEAD)"
+          python3 .github/scripts/dor_check.py
