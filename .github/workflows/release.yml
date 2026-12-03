@@ -1,0 +1,38 @@
+name: release-gate
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release notes must exist
+        run: test -s RELEASE_NOTES.md
+      - name: Unit tests of the checks
+        run: python3 -m unittest discover -s tools/quality/tests -v
+      - name: Release gate (any open P0/P1 blocks, even if risk-accepted)
+        id: gate
+        continue-on-error: true
+        run: |
+          python3 tools/quality/check.py --mode release > gate.txt || rc=$?
+          cat gate.txt
+          exit ${rc:-0}
+      - name: Publish releasable/blocked status on the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          OUTCOME: ${{ steps.gate.outcome }}
+        run: |
+          if [ "$OUTCOME" = "success" ]; then STATUS=RELEASABLE; else STATUS=BLOCKED; fi
+          { echo "## $TAG is **$STATUS**"; echo; cat RELEASE_NOTES.md; echo; echo '---'; cat gate.txt; } > body.md
+          FLAG=""; [ "$STATUS" = "BLOCKED" ] && FLAG="--prerelease"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG - $STATUS" --notes-file body.md $FLAG
+          else
+            gh release create "$TAG" --title "$TAG - $STATUS" --notes-file body.md $FLAG
+          fi
+          echo "## Release $TAG: $STATUS" >> "$GITHUB_STEP_SUMMARY"
+          [ "$STATUS" = "RELEASABLE" ]
