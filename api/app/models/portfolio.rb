@@ -17,3 +17,5 @@ class Portfolio < ApplicationRecord
   def generating?  = generation_status == 'generating'
   def failed?      = generation_status == 'failed'
 end
+
+# demo: code change with no spec, acceptance criteria, design plan or test
