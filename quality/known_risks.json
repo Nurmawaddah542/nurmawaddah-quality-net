@@ -1,0 +1,10 @@
+[
+  {
+    "id": "TI-002",
+    "severity": "P0",
+    "owner": "Nurmawaddah",
+    "reason": "users table has no tenant link, so login cannot verify which tenant an admin belongs to. Needs a data-model decision (users.tenant_id) outside this time box.",
+    "mitigation": "Do not expose /auth/login publicly; restrict by network until users are bound to a tenant.",
+    "expires": "2026-12-31"
+  }
+]

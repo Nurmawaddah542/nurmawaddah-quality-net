@@ -1,9 +1,12 @@
 name: gate
 on:
+  push:
+    branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, edited]
 jobs:
   definition-of-ready:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,3 +18,12 @@ jobs:
         run: |
           export CHANGED_FILES="$(git diff --name-only "origin/$BASE_REF"...HEAD)"
           python3 .github/scripts/dor_check.py
+
+  quality-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests for the checks themselves
+        run: python3 -m unittest discover -s tools/quality/tests -v
+      - name: Tenant-isolation check (fails on any finding not in quality/known_risks.json)
+        run: python3 tools/quality/check.py --mode pr

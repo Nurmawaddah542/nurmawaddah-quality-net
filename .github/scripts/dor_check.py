@@ -25,8 +25,8 @@ plan = section("Design plan")
 if len(re.sub(r"\s+", " ", plan)) < 30:
     errors.append("PLAN: '## Design plan' is missing or under 30 chars (what changes, why, risks).")
 
-is_code = lambda f: re.match(r"(api/(app|config|db|lib)/|web/src/)", f) and not re.search(r"\.(test|spec)\.", f)
-is_test = lambda f: re.match(r"api/spec/", f) or re.search(r"\.(test|spec)\.[jt]sx?$", f)
+is_code = lambda f: re.match(r"(api/(app|config|db|lib)/|web/src/|tools/quality/check\.py)", f) and not re.search(r"\.(test|spec)\.", f)
+is_test = lambda f: re.match(r"(api/spec/|tools/quality/tests/)", f) or re.search(r"\.(test|spec)\.[jt]sx?$", f)
 if any(is_code(f) for f in changed) and not any(is_test(f) for f in changed):
     errors.append("TEST: code changed under api/ or web/src/ but no test file was added/changed.")
 
